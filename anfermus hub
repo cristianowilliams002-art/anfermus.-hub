@@ -1,123 +1,94 @@
 -- Services
 local Players = game:GetService("Players")
-local UserInputService = game:GetService("UserInputService")
 local player = Players.LocalPlayer
 
 -- ScreenGui
-local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "AnfermusUI"
-ScreenGui.ResetOnSpawn = false
-ScreenGui.Parent = player:WaitForChild("PlayerGui")
+local gui = Instance.new("ScreenGui")
+gui.Name = "AnfermusScriptsUI"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
 
--- Main Frame
-local Main = Instance.new("Frame")
-Main.Size = UDim2.new(0, 650, 0, 380)
-Main.Position = UDim2.new(0.5, -325, 0.5, -190)
-Main.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
-Main.BorderSizePixel = 0
-Main.Visible = false
-Main.Parent = ScreenGui
+-- Main Frame (Centred)
+local main = Instance.new("Frame")
+main.Size = UDim2.new(0.45, 0, 0.75, 0)
+main.AnchorPoint = Vector2.new(0.5, 0.5)
+main.Position = UDim2.new(0.5, 0, 0.5, 0)
+main.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+main.BorderSizePixel = 0
+main.Parent = gui
+
+local mainCorner = Instance.new("UICorner", main)
+mainCorner.CornerRadius = UDim.new(0, 14)
 
 -- Sidebar
-local Sidebar = Instance.new("Frame")
-Sidebar.Size = UDim2.new(0, 200, 1, 0)
-Sidebar.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
-Sidebar.BorderSizePixel = 0
-Sidebar.Parent = Main
+local sidebar = Instance.new("Frame")
+sidebar.Size = UDim2.new(0, 220, 1, 0)
+sidebar.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+sidebar.BorderSizePixel = 0
+sidebar.Parent = main
+
+local sideCorner = Instance.new("UICorner", sidebar)
+sideCorner.CornerRadius = UDim.new(0, 14)
 
 -- Title
-local Title = Instance.new("TextLabel")
-Title.Size = UDim2.new(1, 0, 0, 45)
-Title.BackgroundTransparency = 1
-Title.Text = "Anfermus Scripts"
-Title.Font = Enum.Font.ArialBold
-Title.TextSize = 16
-Title.TextColor3 = Color3.new(1, 1, 1)
-Title.Parent = Sidebar
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -60, 0, 50)
+title.Position = UDim2.new(0, 10, 0, 10)
+title.BackgroundTransparency = 1
+title.Text = "Anfermus Scripts"
+title.TextColor3 = Color3.new(1,1,1)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 20
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = sidebar
 
--- Sidebar Tabs
-local tabs = { "⭐ Main", "🌐 Universal", "⚙ Settings", "ℹ Info" }
+-- Close Button (X)
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0, 30, 0, 30)
+closeBtn.Position = UDim2.new(1, -40, 0, 15)
+closeBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+closeBtn.Text = "X"
+closeBtn.TextColor3 = Color3.fromRGB(255, 80, 80)
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.TextSize = 18
+closeBtn.Parent = main
 
-for i, tab in ipairs(tabs) do
-	local lbl = Instance.new("TextLabel")
-	lbl.Size = UDim2.new(1, 0, 0, 35)
-	lbl.Position = UDim2.new(0, 0, 0, 45 + (i - 1) * 35)
-	lbl.BackgroundTransparency = 1
-	lbl.TextXAlignment = Enum.TextXAlignment.Left
-	lbl.Text = tab
-	lbl.Font = Enum.Font.Arial
-	lbl.TextSize = 13
-	lbl.TextColor3 = Color3.fromRGB(200, 200, 200)
-	lbl.Parent = Sidebar
-end
+local closeCorner = Instance.new("UICorner", closeBtn)
+closeCorner.CornerRadius = UDim.new(0, 8)
 
 -- Content Area
-local Content = Instance.new("ScrollingFrame")
-Content.Position = UDim2.new(0, 210, 0, 15)
-Content.Size = UDim2.new(1, -225, 1, -30)
-Content.CanvasSize = UDim2.new(0, 0, 0, 0)
-Content.ScrollBarImageTransparency = 0.4
-Content.BackgroundTransparency = 1
-Content.Parent = Main
+local content = Instance.new("Frame")
+content.Size = UDim2.new(1, -220, 1, 0)
+content.Position = UDim2.new(0, 220, 0, 0)
+content.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
+content.BorderSizePixel = 0
+content.Parent = main
 
-local Layout = Instance.new("UIListLayout")
-Layout.Padding = UDim.new(0, 8)
-Layout.Parent = Content
+local contentCorner = Instance.new("UICorner", content)
+contentCorner.CornerRadius = UDim.new(0, 14)
 
-Layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-	Content.CanvasSize = UDim2.new(0, 0, 0, Layout.AbsoluteContentSize.Y + 10)
+-- Reopen Button (small)
+local reopenBtn = Instance.new("TextButton")
+reopenBtn.Size = UDim2.new(0, 40, 0, 40)
+reopenBtn.Position = UDim2.new(0, 15, 0.5, -20)
+reopenBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+reopenBtn.Text = "UI"
+reopenBtn.TextColor3 = Color3.new(1,1,1)
+reopenBtn.Font = Enum.Font.GothamBold
+reopenBtn.TextSize = 14
+reopenBtn.Visible = false
+reopenBtn.Parent = gui
+
+local reopenCorner = Instance.new("UICorner", reopenBtn)
+reopenCorner.CornerRadius = UDim.new(1, 0)
+
+-- Logic
+closeBtn.MouseButton1Click:Connect(function()
+	main.Visible = false
+	reopenBtn.Visible = true
 end)
 
--- Buttons
-local games = {
-	"Fling Things and People",
-	"Blade Ball",
-	"Natural Disaster Survival",
-	"Fisch",
-	"3008",
-	"Muscle Legends",
-	"Car Driving Ultimate",
-	"Bee Swarm Simulator",
-	"Plants vs Brainrots",
-	"Blox Fruits",
-	"Dig to Earth's Core",
-	"Gunfight Arena",
-	"Untitled Tag Game",
-	"Driving Empire",
-	"Blind Shot",
-	"Rivals",
-	"Murder Mystery 2",
-	"Evade",
-	"Jailbreak",
-	"99 Nights in the Forest",
-	"Dusty Trip"
-}
-
-for _, name in ipairs(games) do
-	local btn = Instance.new("TextButton")
-	btn.Size = UDim2.new(1, -5, 0, 38)
-	btn.BackgroundColor3 = Color3.fromRGB(28, 28, 28)
-	btn.BorderSizePixel = 0
-	btn.Text = name
-	btn.Font = Enum.Font.Arial
-	btn.TextSize = 13
-	btn.TextColor3 = Color3.new(1, 1, 1)
-	btn.AutoButtonColor = false
-	btn.Parent = Content
-
-	btn.MouseEnter:Connect(function()
-		btn.BackgroundColor3 = Color3.fromRGB(42, 42, 42)
-	end)
-
-	btn.MouseLeave:Connect(function()
-		btn.BackgroundColor3 = Color3.fromRGB(28, 28, 28)
-	end)
-end
-
--- Toggle UI (RightShift)
-UserInputService.InputBegan:Connect(function(input, gp)
-	if gp then return end
-	if input.KeyCode == Enum.KeyCode.RightShift then
-		Main.Visible = not Main.Visible
-	end
+reopenBtn.MouseButton1Click:Connect(function()
+	main.Visible = true
+	reopenBtn.Visible = false
 end)
